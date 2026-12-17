@@ -1,0 +1,27 @@
+# Environment variables & API keys (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Python / FastAPI
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+
+# Database (SQLite)
+*.db
+*.sqlite
+*.sqlite3
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
