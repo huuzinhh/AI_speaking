@@ -39,8 +39,19 @@ interface SpeechRecognitionLike {
   stop: () => void;
 }
 
-const BACKEND_WS =
-  process.env.NEXT_PUBLIC_BACKEND_WS_URL || "ws://localhost:8000/ws/talk";
+function getBackendWsUrl(): string {
+  if (process.env.NEXT_PUBLIC_BACKEND_WS_URL) {
+    return process.env.NEXT_PUBLIC_BACKEND_WS_URL;
+  }
+  if (
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1")
+  ) {
+    return "ws://localhost:8000/ws/talk";
+  }
+  return "wss://ai-speaking-ykni.onrender.com/ws/talk";
+}
 
 export function useSpeakingSession(level: string, topic: string) {
   const [isMicOn, setIsMicOn] = useState(false);
@@ -74,7 +85,7 @@ export function useSpeakingSession(level: string, topic: string) {
   const connectWebSocket = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
 
-    const ws = new WebSocket(BACKEND_WS);
+    const ws = new WebSocket(getBackendWsUrl());
     ws.binaryType = "arraybuffer";
 
     ws.onopen = () => {
