@@ -102,6 +102,10 @@ export function useSpeakingSession(level: string, topic: string) {
       const data = JSON.parse(event.data as string);
       if (data.type === "status") {
         setStatus(data.status as AgentStatus);
+        if (data.status === "speaking" || data.status === "thinking") {
+          pendingFinalRef.current = "";
+          setInterimText("");
+        }
       } else if (data.type === "ai_text_delta") {
         let targetId = streamingAiIdRef.current;
         if (!targetId) {
@@ -176,6 +180,11 @@ export function useSpeakingSession(level: string, topic: string) {
     recognition.lang = "en-US";
 
     recognition.onresult = (event: SpeechRecognitionEventLike) => {
+      // Prevent echo loop on mobile speakers: ignore mic input while AI is thinking/speaking
+      if (statusRef.current === "speaking" || statusRef.current === "thinking") {
+        return;
+      }
+
       let interim = "";
       let finalTranscript = "";
 
@@ -187,11 +196,6 @@ export function useSpeakingSession(level: string, topic: string) {
         } else {
           interim += text;
         }
-      }
-
-      // Barge-in: if user starts speaking while AI is speaking/thinking, interrupt immediately
-      if ((interim.trim() || finalTranscript.trim()) && statusRef.current === "speaking") {
-        sendBargeIn();
       }
 
       setInterimText(interim);
